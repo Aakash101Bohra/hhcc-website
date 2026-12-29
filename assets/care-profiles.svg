@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="320" viewBox="0 0 520 320" fill="none">
+  <title>Every generation, one care circle</title>
+  <style>
+    .family { animation: together 3.8s ease-in-out; }
+    .heart { transform-origin: 262px 70px; animation: heart 3.8s ease-in-out; }
+    @keyframes together { 50% { transform: translateY(-5px); } }
+    @keyframes heart { 50% { transform: scale(1.09); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <path d="M70 239C41 152 119 61 218 79c95-58 215-5 222 99 30 88-38 127-145 110-101 18-193 6-225-49Z" fill="#e8ecdf"/>
+  <ellipse cx="261" cy="283" rx="178" ry="13" fill="#d3ddc8"/>
+  <g class="family">
+    <rect x="81" y="107" width="111" height="151" rx="27" fill="#f7e3c2" transform="rotate(-8 81 107)"/>
+    <circle cx="143" cy="154" r="27" fill="#bc8265"/>
+    <path d="M116 154c-10-36 45-52 54-12l-18-14-36 26Z" fill="#29463d"/>
+    <path d="M111 223c-1-43 65-43 66 0" fill="#d0a76e"/>
+    <path d="m134 155 1 0m18 0 1 0" stroke="#29463d" stroke-width="4" stroke-linecap="round"/>
+    <path d="M137 169q8 6 15-1" stroke="#754c3a" stroke-width="3" stroke-linecap="round"/>
+    <rect x="319" y="93" width="113" height="157" rx="27" fill="#dce5f3" transform="rotate(8 319 93)"/>
+    <circle cx="371" cy="150" r="27" fill="#ddb18f"/>
+    <path d="M344 148c-12-41 57-46 54-3l-19-20-35 23Z" fill="#faf7e9"/>
+    <path d="M337 222c0-44 66-44 67 0" fill="#829cba"/>
+    <circle cx="360" cy="152" r="8" stroke="#34445a" stroke-width="2"/>
+    <circle cx="383" cy="152" r="8" stroke="#34445a" stroke-width="2"/>
+    <path d="M368 152h7m-13 20q9 5 16-1" stroke="#34445a" stroke-width="2" stroke-linecap="round"/>
+    <rect x="190" y="125" width="132" height="159" rx="30" fill="#fffdf5" stroke="#d9e1d0" stroke-width="2"/>
+    <circle cx="257" cy="178" r="30" fill="#ca9675"/>
+    <path d="M228 176c-12-39 49-58 58-11l-23-21-35 32Z" fill="#29463d"/>
+    <path d="M217 259c0-51 80-51 80 0" fill="#88a58e"/>
+    <path d="m247 181 1 0m18 0 1 0" stroke="#29463d" stroke-width="4" stroke-linecap="round"/>
+    <path d="M249 194q9 7 17-1" stroke="#754c3a" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g class="heart">
+    <path d="M262 91c-37-23-34-49-15-49 8 0 12 4 15 10 3-6 7-10 15-10 19 0 22 26-15 49Z" fill="#205e49"/>
+  </g>
+  <path d="m100 69 4 11 11 4-11 4-4 11-4-11-11-4 11-4Z" fill="#b3c58f"/>
+  <circle cx="432" cy="247" r="8" fill="#e7c68b"/>
+</svg>

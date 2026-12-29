@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="320" viewBox="0 0 520 320" fill="none">
+  <title>A friendly conversation</title>
+  <style>
+    .hello { animation: hello 3.8s ease-in-out; }
+    .reply { animation: reply 3.8s ease-in-out; }
+    @keyframes hello { 40% { transform: translateY(-7px) rotate(-2deg); } }
+    @keyframes reply { 60% { transform: translateY(-6px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <path d="M83 236C46 156 112 57 214 73c99-61 226-9 225 102 26 94-45 133-150 116-102 21-179 1-206-55Z" fill="#e7edf5"/>
+  <ellipse cx="263" cy="284" rx="151" ry="13" fill="#d4dfeb"/>
+  <g class="hello">
+    <path d="M111 78h151a27 27 0 0 1 27 27v63a27 27 0 0 1-27 27h-99l-37 25 7-25h-22a27 27 0 0 1-27-27v-63a27 27 0 0 1 27-27Z" fill="#205e49"/>
+    <path d="M186 163c-39-26-41-55-19-55 10 0 16 6 19 13 3-7 9-13 19-13 22 0 20 29-19 55Z" fill="#d7ed9b"/>
+  </g>
+  <g class="reply">
+    <path d="M270 124h122a25 25 0 0 1 25 25v54a25 25 0 0 1-25 25h-7l10 25-39-25h-86a25 25 0 0 1-25-25v-54a25 25 0 0 1 25-25Z" fill="#fffdf5"/>
+    <circle cx="299" cy="164" r="5" fill="#34445a"/>
+    <circle cx="360" cy="164" r="5" fill="#34445a"/>
+    <path d="M307 185q23 24 45 0" stroke="#688b84" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="284" cy="181" r="7" fill="#f2d3bd"/>
+    <circle cx="376" cy="181" r="7" fill="#f2d3bd"/>
+  </g>
+  <path d="M122 284v-41m0 18c-24-2-29-24-10-25l10 25Zm0-12c24-3 28-26 10-25l-10 25Z" fill="#93b29b" stroke="#6b947d" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M106 273h33l-5 21h-23Z" fill="#d9b48b"/>
+  <path d="m358 67 5 13 14 5-14 5-5 14-5-14-14-5 14-5Z" fill="#e6c181"/>
+  <circle cx="420" cy="106" r="6" fill="#9db4cc"/>
+  <circle cx="225" cy="255" r="8" fill="#a9c399"/>
+</svg>
