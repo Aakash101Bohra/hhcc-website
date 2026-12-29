@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="320" viewBox="0 0 520 320" fill="none">
+  <title>Growing through play</title>
+  <style>
+    .float { animation: float 4.5s ease-in-out; }
+    .star { transform-origin: 365px 78px; animation: turn 4.5s ease-in-out; }
+    @keyframes float { 50% { transform: translateY(-7px); } }
+    @keyframes turn { 50% { transform: rotate(18deg); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <path d="M105 266V154a156 156 0 0 1 312 0v112" fill="#dce8c8"/>
+  <ellipse cx="259" cy="277" rx="180" ry="12" fill="#c7d7b6"/>
+  <g class="float">
+    <rect x="104" y="188" width="61" height="69" rx="12" fill="#e9bd7d"/>
+    <rect x="158" y="226" width="58" height="50" rx="11" fill="#99b7d1"/>
+    <path d="m107 181 28-43 28 43Z" fill="#c38670"/>
+    <path d="M126 217h18m-9-9v18" stroke="#fff9e9" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <path d="m258 220-17 53m71-53 20 53" stroke="#285445" stroke-width="20" stroke-linecap="round"/>
+  <path d="M236 224v-43c0-47 93-47 93 0v43" fill="#f7d58d"/>
+  <circle cx="282" cy="116" r="35" fill="#b8795b"/>
+  <path d="M248 114c-17-48 68-68 70-8l-21-19-49 27Z" fill="#29463d"/>
+  <path d="m270 119 1 0m23 0 1 0" stroke="#29463d" stroke-width="5" stroke-linecap="round"/>
+  <path d="M275 133q9 7 17-1" stroke="#704835" stroke-width="3" stroke-linecap="round"/>
+  <path d="m242 178-29 26m112-29 26 25" stroke="#b8795b" stroke-width="17" stroke-linecap="round"/>
+  <path d="m246 271-16 5m99-5 17 5" stroke="#29463d" stroke-width="15" stroke-linecap="round"/>
+  <g class="star">
+    <path d="m365 52 7 18 20 1-15 13 4 20-16-11-17 11 5-20-15-13 20-1Z" fill="#e9bd7d"/>
+  </g>
+  <path d="M388 264v-46m0 22c-29 0-32-30-10-28l10 28Zm0-10c28 0 33-31 10-28l-10 28Z" fill="#87a385" stroke="#648c71" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="194" cy="88" r="9" fill="#eff3df"/>
+</svg>

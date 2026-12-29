@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="320" viewBox="0 0 520 320" fill="none">
+  <title>Playtime for a four-legged friend</title>
+  <style>
+    .tail { transform-origin: 182px 207px; animation: wag 2.2s ease-in-out 2; }
+    .float { animation: float 4.5s ease-in-out; }
+    @keyframes wag { 50% { transform: rotate(14deg); } }
+    @keyframes float { 50% { transform: translateY(-7px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <path d="M102 274V156a156 156 0 0 1 312 0v118" fill="#f1ddc2"/>
+  <ellipse cx="259" cy="279" rx="180" ry="11" fill="#e3c9ac"/>
+  <g class="tail"><path d="M184 210c-53 0-66-58-34-62" stroke="#ae7955" stroke-width="23" stroke-linecap="round"/></g>
+  <ellipse cx="242" cy="213" rx="78" ry="47" fill="#d7a36c"/>
+  <path d="M199 236v33m71-33v33" stroke="#b67b50" stroke-width="22" stroke-linecap="round"/>
+  <rect x="268" y="113" width="86" height="108" rx="38" fill="#e8ba81"/>
+  <path d="M275 122c-28-28-41 13-27 44 12 21 24-1 27-44Zm70 1c30-28 42 13 28 43-12 20-24-1-28-43Z" fill="#9d6949"/>
+  <circle cx="292" cy="155" r="5" fill="#344c3e"/>
+  <circle cx="329" cy="155" r="5" fill="#344c3e"/>
+  <path d="m303 177 9 7 9-7" fill="#344c3e"/>
+  <path d="M312 184v9m-11-1q11 13 22 0" stroke="#344c3e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M276 213h72" stroke="#648c77" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="313" cy="220" r="8" fill="#efd186"/>
+  <g class="float">
+    <circle cx="116" cy="249" r="21" fill="#8da98c"/>
+    <path d="M100 236q26 3 29 28" stroke="#dce8c8" stroke-width="4"/>
+    <path d="m392 108 4 11 12 4-12 4-4 11-4-11-12-4 12-4Z" fill="#c28c6e"/>
+  </g>
+  <path d="M181 87c-8-7-19-14-19-23 0-10 13-15 19-5 7-10 19-5 19 5 0 9-11 16-19 23Z" fill="#d2a39b"/>
+</svg>

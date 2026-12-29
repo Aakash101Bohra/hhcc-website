@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="320" viewBox="0 0 520 320" fill="none">
+  <title>Connection at every age</title>
+  <style>
+    .float { animation: float 4.5s ease-in-out; }
+    @keyframes float { 50% { transform: translateY(-6px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <path d="M104 273V155a156 156 0 0 1 312 0v118" fill="#dce4ef"/>
+  <circle cx="379" cy="71" r="25" fill="#f0d7a3"/>
+  <ellipse cx="258" cy="279" rx="180" ry="11" fill="#c6d3e2"/>
+  <rect x="133" y="163" width="121" height="91" rx="24" fill="#8fa8a7"/>
+  <path d="M137 217v55m110-55v55" stroke="#668685" stroke-width="12" stroke-linecap="round"/>
+  <path d="m174 219 3 50m38-50 13 50" stroke="#34445a" stroke-width="17" stroke-linecap="round"/>
+  <path d="M160 217v-49q34-37 68 0v49" fill="#e2bb83"/>
+  <circle cx="194" cy="115" r="30" fill="#cb9573"/>
+  <path d="M165 114c-15-46 67-54 59-3l-16-22-43 25Z" fill="#faf7e9"/>
+  <circle cx="183" cy="117" r="8" stroke="#34445a" stroke-width="2"/>
+  <circle cx="205" cy="117" r="8" stroke="#34445a" stroke-width="2"/>
+  <path d="M191 117h6m-11 16q9 5 16-1" stroke="#34445a" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="323" cy="100" r="29" fill="#9d684e"/>
+  <path d="M295 98c-11-47 65-48 58 3l-23-24-35 21Z" fill="#29463d"/>
+  <path d="M292 192v-46q31-31 62 0v46" fill="#719b85"/>
+  <path d="m303 195-6 74m44-74 13 74" stroke="#34445a" stroke-width="18" stroke-linecap="round"/>
+  <path d="m294 147-50 31m107-27 14 37" stroke="#9d684e" stroke-width="15" stroke-linecap="round"/>
+  <path d="M238 181h-14" stroke="#cb9573" stroke-width="15" stroke-linecap="round"/>
+  <g class="float">
+    <path d="M258 83c-12-10-27-20-27-32 0-15 18-21 27-7 9-14 27-8 27 7 0 12-15 22-27 32Z" fill="#c9867a"/>
+  </g>
+  <path d="M92 271v-39m0 13c-28-1-26-26-10-24l10 24Zm0-8c26-3 27-27 9-24l-9 24Z" fill="#a0b59b" stroke="#7e9b82" stroke-width="4" stroke-linejoin="round"/>
+</svg>
