@@ -1,4 +1,8 @@
 /supabase-config.js
+/supabase-setup.sql
+/supabase-inr-update.sql
+/supabase-admin-setup.sql
+/supabase-admin-grant.sql
 .env
 .env.*
 !.env.example

@@ -1,15 +1,18 @@
-HELPING HANDS CARE CENTERS (HHCC) - SUPABASE SETUP
+HELPING HANDS CARE CENTERS (HHCC) - SHARED SUPABASE PROJECT
 
 REPOSITORY CHECKOUT
-  Copy supabase-config.example.js to supabase-config.js and enter your project
-  URL and publishable browser key. The local configuration is ignored by Git.
+  Everyone connects to the same existing Supabase project.
+  Copy supabase-config.example.js to supabase-config.js and enter the shared
+  project's URL and publishable browser key, obtained from the project owner.
+  The local configuration is ignored by Git. Do not create another project
+  or rerun SQL setup when cloning/pulling the website.
   See README.md for the tech stack, local setup, and team contribution steps.
 
 ADMINISTRATOR UPDATE
-  Follow ADMIN_SETUP.txt to install the protected admin portal.
-  Run supabase-admin-setup.sql after the existing INR setup, grant a confirmed
-  account with supabase-admin-grant.sql, and deploy hhcc-admin-users for
-  account invitation/edit/suspension/deletion. No admin is created by signup.
+  Follow ADMIN_SETUP.txt for access to the shared protected admin portal.
+  The project owner maintains the database roles and hhcc-admin-users function
+  for account invitation/edit/suspension/deletion. No admin is created by
+  signup. Teammates do not rerun migrations or redeploy the hosted function.
   Services/prices and selected website content now load from the database.
   A visible warning is shown when that catalog cannot be loaded; the site
   retains built-in/previously loaded public content rather than hiding errors.
@@ -50,21 +53,22 @@ HHCC WEBSITE UPDATE
 
   The existing authenticated journey workflow remains separate from care
   enrollment. Prices cover one pickup/drop-off journey, not care services.
-  The admin extension requires the additional migration described above.
+  The admin extension depends on the shared project's role/catalog/RPC setup.
+  Ask the project owner if it is unavailable; do not rerun initial SQL setup.
   Existing Supabase names, auth storage, and school/family/pet service IDs
   are intentionally retained so accounts, sessions, and bookings still work.
   "school" now appears as School & childcare journeys.
   "family" appears as Family & elderly-care journeys, still available to
   all existing family profiles; old records are not reclassified by age.
   "pet" appears as Pet-care journeys.
-  Apply the INR migration below if it has not already been run.
 
-EXISTING PROJECT: INDIAN RUPEE UPDATE
-  Complete this step BEFORE installing the admin migration. Never rerun this
-  update afterwards: it would replace the admin's table-driven pricing RPC.
-  You have already run the original setup. Run supabase-inr-update.sql
-  in the Supabase SQL Editor instead of rerunning supabase-setup.sql.
-  Then refresh the website with Ctrl+Shift+R.
+EXISTING DATABASE AND PRICING
+  Setup SQL has already been used to configure the database. The owner retains
+  local copies; they are intentionally excluded from the public repository.
+  The browser does not need these files, and removing them from a repository
+  does not remove database objects. Do not rerun setup against the shared DB.
+  In particular, the old INR migration must not replace the newer admin
+  table-driven pricing function.
 
   Initial INR tariffs (editable in Administration after admin setup):
     School & childcare journeys:    INR 1,683.00
@@ -84,23 +88,13 @@ EXISTING PROJECT: INDIAN RUPEE UPDATE
   Changing its service applies that service's current INR tariff.
   The currency/version check prevents using outdated server pricing.
 
-NEW PROJECT ONLY
+TEAMMATE CONNECTION STEPS
 
-1. In your Supabase project, open SQL Editor and create a new query.
-   Paste the entire contents of supabase-setup.sql and run it ONCE.
-   It creates only hopalong_* tables, policies, and functions in one transaction.
-   If any statement fails, the transaction rolls back. Share the error, not passwords.
-   Do not rerun it after a successful setup; it intentionally fails on existing objects.
-   Then run supabase-admin-setup.sql once and follow ADMIN_SETUP.txt.
-   The current original schema already contains INR pricing, so a NEW project
-   does not need the legacy supabase-inr-update.sql.
+1. Copy the example configuration and use the existing project's URL and
+   publishable key. Never use a secret or service-role key in the browser.
+   Do not change the team's database or Auth settings to run a local copy.
 
-2. Under Authentication, ensure Email/password sign-in and new user signups are enabled.
-   Email confirmation is enabled in your project. Keep it enabled for real accounts.
-   Configure an SMTP provider before using authentication emails in production.
-   Supabase's development email service has delivery and rate limits.
-
-3. Serve this folder over HTTP. One option without Node.js:
+2. Serve this folder over HTTP. One option without Node.js:
    Install VS Code's "Live Server" extension (Ritwick Dey), open index.html,
    and click "Go Live". Alternatively, if Python is installed:
 
@@ -110,17 +104,19 @@ NEW PROJECT ONLY
    Double-clicking index.html lets you browse public pages, but not sign in.
    A static HTTPS host also works; no build step is required.
 
-4. In Supabase Authentication > URL Configuration, set Site URL to your
-   actual app URL, e.g. http://127.0.0.1:5500/index.html, and add that exact URL
-   to Redirect URLs. Use the same hostname and port throughout testing.
-   Add your HTTPS production URL separately when deploying.
+3. Use http://127.0.0.1:5500/index.html consistently. The project owner maintains
+   Authentication > Site URL/Redirect URLs and approved HTTPS deployment URLs.
+   If another local URL is needed, ask the owner to add it without removing
+   the URLs other teammates use. Keep email confirmation enabled.
+   Custom SMTP is an owner-managed production requirement; Supabase's
+   development email service has delivery/rate limits.
 
-5. Reload the website, choose Get started, and create an account.
+4. Reload the website, choose Get started, and create an account.
    Confirm your email, then sign in. Add fictional family members and pets.
    Create a booking, reload, and confirm the records remain.
-   Check the hopalong_* tables in Supabase Table Editor.
+   Only use dedicated fictional test records on the shared backend.
 
-6. Test with two different accounts. Each must see only its own records.
+5. Test with two different accounts. Each must see only its own records.
    Creating, editing, removing members and bookings, and saving feedback
    use authenticated, transactional database functions. Direct table writes
    are denied. Prices and overlapping bookings are enforced in the database.
@@ -167,12 +163,12 @@ DATA AND KEYS
   real family, child, pet-care, or location information.
 
 TROUBLESHOOTING
-  "Account services are being updated": complete the initial SQL setup,
-  or apply the INR update for an existing project, then retry.
-  "Booking prices are being updated": complete the INR step before admin setup;
-  never rerun the old INR migration over an installed admin migration.
+  "Account services are being updated": verify that your configuration uses
+  the team's project, then ask the owner to check the deployed database RPCs.
+  "Booking prices are being updated": ask the owner to verify the shared
+  pricing/schema version; do not rerun old migrations over current functions.
   "Email not confirmed": follow the confirmation email, then sign in.
-  Redirect to the wrong site: check Site URL and Redirect URLs (step 4).
+  Redirect to the wrong site: ask the owner to check the approved Auth URLs.
   Library/network error: check internet access to Supabase and jsDelivr.
   No signup email: check Supabase Auth logs, SMTP settings, and email limits.
   Your change was saved, but refresh failed: use Retry connection instead

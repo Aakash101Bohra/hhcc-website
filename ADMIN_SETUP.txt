@@ -1,25 +1,25 @@
 HHCC ADMINISTRATOR SETUP
 
-The admin portal is implemented, but no account is an administrator by default.
-You must apply the SQL and grant your own account access. No shared/default
-admin password is created, and no secret belongs in browser JavaScript.
+The team uses one existing shared Supabase project. No account is an
+administrator by default. The project owner grants access; teammates do not
+recreate the database or rerun setup. No shared/default admin password is
+created, and no secret belongs in browser JavaScript.
 
-1. DATABASE
-   Your original supabase-setup.sql must already have been run.
-   Apply supabase-inr-update.sql if you have not done so.
-   Run supabase-admin-setup.sql ONCE in Supabase > SQL Editor.
-   It is transactional and intentionally fails on an already-installed schema.
-   Never rerun supabase-inr-update.sql AFTER the admin migration: it would
-   replace the new table-driven booking function with the older fixed tariffs.
-   Do not rerun the original setup on your existing project.
+1. SHARED DATABASE
+   Use the existing project's URL and publishable browser key in your ignored
+   supabase-config.js. Obtain them from the project owner.
+   Existing setup/grant SQL files stay local with the owner and are excluded
+   from this repository. They are not loaded by the website at runtime.
+   Do not run original schema, INR, or admin setup again on the shared project.
+   If a required table/function is missing, ask the owner to check the applied
+   database configuration before making coordinated changes.
 
 2. YOUR ADMIN ACCOUNT
    Register through the website with your own email and a strong password.
    Confirm the email through Supabase's confirmation message.
-   Open supabase-admin-grant.sql, replace YOUR_CONFIRMED_EMAIL_HERE with that
-   email, and run it in Supabase > SQL Editor.
-   The grant script refuses nonexistent, unconfirmed, deleted, or suspended
-   accounts. Running the grant again for the same account is safe.
+   Ask the project owner to grant that confirmed account access through
+   trusted SQL in the existing project. The owner's local grant script rejects
+   nonexistent, unconfirmed, deleted, or suspended accounts.
    Sign out, refresh with Ctrl+Shift+R, and sign in again.
    You will land in a dedicated administrator workspace. Its sidebar contains
    Dashboard, Users, Services, Content, Bookings, Feedback, and Reports.
@@ -32,10 +32,13 @@ admin password is created, and no secret belongs in browser JavaScript.
    load management data only, not their own customer household/journey records.
    Staff access in the footer also opens the staff sign-in/admin entry point.
 
-3. DEPLOY ACCOUNT MANAGEMENT
+3. SHARED ACCOUNT MANAGEMENT FUNCTION (PROJECT OWNER ONLY)
    Users, reports, service/content editing, feedback review, and cancellation
    use authenticated SQL functions. Account invitations, renaming, suspension,
    restoration, and permanent deletion additionally require an Edge Function.
+   Teammates use the existing hosted function. Do not redeploy it just to run
+   the frontend locally. The owner handles deployment if still needed and
+   coordinates updates when function code changes.
 
    Dashboard method (no local Node.js required):
    - In Supabase, open Edge Functions and create/deploy hhcc-admin-users.
@@ -118,9 +121,10 @@ VALIDATION
    Hosted deployment and your actual admin grant still need verification.
 
 TROUBLESHOOTING
-   Website settings warning: run the admin SQL migration, then refresh.
-   Admin access cannot be verified: check the migration and signed-in session.
-   Customer account shown: grant that account explicitly using the grant script.
+   Website settings warning: ask the owner to check shared catalog/RPC setup.
+   Admin access cannot be verified: check the session and ask the project owner
+     to verify database configuration. Do not rerun schema setup.
+   Customer account shown: ask the owner to grant that confirmed account access.
    Account action unavailable: deploy the Edge Function and verify its name,
      JWT gateway setting, allowed origin, server environment, and function logs.
    Invitation failed: inspect SMTP/email limits, existing accounts, and logs.

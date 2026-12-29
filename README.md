@@ -50,7 +50,8 @@ Supabase provides the hosted backend and APIs.
    **Never put a database password, secret key, service-role key, SMTP password,
    or personal access token in browser files.**
 
-4. Complete the database setup below before using accounts.
+4. Connect to the team's existing shared Supabase project as described below.
+   Do not create another project or rerun database setup.
 5. Install the **Live Server** VS Code extension by Ritwick Dey, open
    `index.html`, and choose **Open with Live Server**.
 6. Open `http://127.0.0.1:5500/index.html`. Use the same hostname and port in
@@ -59,57 +60,71 @@ Supabase provides the hosted backend and APIs.
 Do not open the site using `file://` for authentication. Node.js is not required.
 Internet access is needed for Supabase and the pinned browser SDK.
 
-## Supabase setup
+## Connect to the shared Supabase project
 
-### New Supabase project
+The team uses **one existing Supabase project**, not a separate database for
+each teammate. The repository contains the website and backend function source,
+not a database export.
 
-1. Create a Supabase project.
-2. In **SQL Editor**, run [supabase-setup.sql](supabase-setup.sql) once.
-3. Next, run [supabase-admin-setup.sql](supabase-admin-setup.sql) once.
-   It also creates the public service/content catalog used by the website,
-   so this migration is required even if you are initially testing customers.
-4. Enable email/password authentication and keep email confirmation enabled.
-5. In **Authentication > URL Configuration**, set:
-   - Site URL: `http://127.0.0.1:5500/index.html`
-   - Redirect URL: `http://127.0.0.1:5500/index.html`
-   - Add your actual HTTPS website URL separately when deploying.
-6. Configure `supabase-config.js` as described above.
-7. Register through the website, confirm the email, and sign in.
+1. Get the existing project's URL and publishable browser key from the project
+   owner. Do not use a secret or service-role key.
+2. Copy `supabase-config.example.js` to `supabase-config.js` and fill in those
+   same shared-project values.
+3. Start Live Server and register/sign in through the website. Confirm your
+   email if creating an account.
+4. Use fictional test records. Everyone connects to the same backend, so
+   changing shared services, website content, or records affects that project.
 
-The current initial schema already uses INR. **Do not run the legacy INR update
-on a fresh project or after the admin migration.** These setup scripts are
-transactional, run-once migrations, not scripts to rerun whenever pulling code.
-Existing `hopalong_*` database names are retained intentionally.
+**No SQL execution is required when cloning or pulling this repository.**
+The setup SQL has already been used to configure the database; it is retained
+locally by the project owner and intentionally excluded from this repository.
+Removing a local SQL file does not remove database tables or functions, and the
+browser does not load SQL files at runtime.
 
-### Existing Supabase project
+The existing backend uses `hopalong_*` tables/functions for household profiles,
+journey requests, feedback, notifications, service/content settings, admin roles,
+and audit records. PostgreSQL enforces prices and scheduling checks, while RLS
+and protected RPCs enforce access. Sharing a project does not remove customer
+account isolation.
 
-Do not rerun the original schema. If your project still has the old USD pricing,
-apply [supabase-inr-update.sql](supabase-inr-update.sql) **before**
-`supabase-admin-setup.sql`. If both are already installed, do not rerun them.
+Do not reset the shared database, rerun setup, or change schemas without
+coordinating with the project owner. Pulling website changes does not apply
+database changes automatically.
 
-Read [SUPABASE_SETUP.txt](SUPABASE_SETUP.txt) for migration details,
-authentication troubleshooting, and existing-booking pricing behavior.
-Use a separate development Supabase project and fictional records for team tests.
+See [SUPABASE_SETUP.txt](SUPABASE_SETUP.txt) for shared-project connection,
+pricing behavior, and troubleshooting.
 
-### Create an administrator
+### Authentication settings: project owner only
 
-1. Register and confirm a normal account.
-2. Open [supabase-admin-grant.sql](supabase-admin-grant.sql), replace
-   `YOUR_CONFIRMED_EMAIL_HERE` with that account's email, and run it in SQL Editor.
-   Do not commit the edited personal email back to this repository.
-3. Sign out and sign in again.
+Teammates do not need to reconfigure Auth just to run the frontend. The owner
+maintains email/password signup, email confirmation, and the allowed URLs:
+
+- Local Site URL/Redirect URL: `http://127.0.0.1:5500/index.html`
+- Add other approved local URLs if teammates use a different hostname or port.
+- Add the actual HTTPS website URL separately when deploying.
+- Configure custom SMTP for reliable production authentication/invitation emails.
+
+### Administrator access
+
+Register and confirm a normal account, then ask the project owner to grant
+administrator access through trusted SQL in the existing project. Sign out and
+sign in again afterward. No shared/default administrator password is provided.
 
 Admin status is assigned in the database, never through signup fields or
 user-editable metadata. Admins see only management controls; customers see
 their own overview, household profiles, and journey requests.
 
-### Deploy account-management actions
+### Shared account-management function: project owner only
 
 The dashboard, reports, catalog editing, feedback review, and booking cancellation
 use protected database RPCs. Invitations, name changes, suspension, restoration,
 and permanent customer-account deletion also require `hhcc-admin-users`.
 
-The complete dashboard and CLI deployment instructions are in
+Teammates use the existing hosted function; **do not deploy it merely to run a
+local copy of the website**. The project owner handles initial deployment, if
+still needed, and coordinated server-code updates.
+
+The dashboard and CLI maintenance instructions are in
 [ADMIN_SETUP.txt](ADMIN_SETUP.txt). With the Supabase CLI already installed:
 
 ```sh
@@ -130,9 +145,8 @@ Do not copy those secrets into the frontend. The legacy gateway JWT check is
 disabled specifically because the handler validates the access token with
 Supabase Auth and then verifies the database admin assignment on every request.
 
-Configure custom SMTP for reliable production authentication and invitation
-emails. This does **not** enable booking/cancellation emails; that integration
-has not been added.
+Authentication/invitation emails do **not** enable booking/cancellation emails;
+that integration has not been added.
 
 ## Project layout
 
@@ -144,10 +158,8 @@ admin.js                           Administrator views and controls
 supabase-client.js                 Supabase API wrappers
 supabase-config.example.js         Browser configuration template
 assets/                            Original animated SVG illustrations
-supabase-setup.sql                 Initial database schema and customer RPCs
-supabase-inr-update.sql            Legacy installed-project INR migration
-supabase-admin-setup.sql           Admin permissions, catalog, and management RPCs
-supabase-admin-grant.sql           Confirmed-account admin grant template
+SUPABASE_SETUP.txt                  Shared backend connection and behavior
+ADMIN_SETUP.txt                     Admin access and function maintenance
 supabase/config.toml               Edge Function configuration
 supabase/functions/hhcc-admin-users/
   index.ts                         Server-side account administration
@@ -176,10 +188,10 @@ Deno is optional for local frontend work; it is not required to open the website
   Public visibility alone does not grant push access.
 - Clone the repository, create your own ignored local configuration, and work
   on a feature branch. Open a pull request for review before merging to `main`.
-- Never upload customer records, database dumps, credentials, or modified
-  admin-grant scripts containing personal email addresses.
-- Review database migrations with the team before applying them to a shared
-  project. Pulling website changes does not automatically migrate Supabase.
+- Never upload customer records, database dumps, credentials, or the owner's
+  local setup/grant SQL files.
+- Everyone uses the same Supabase project. Coordinate any database or hosted
+  function changes with the project owner; do not rerun initial setup.
 
 ## Deployment and current limits
 
