@@ -1,0 +1,127 @@
+HHCC ADMINISTRATOR SETUP
+
+The admin portal is implemented, but no account is an administrator by default.
+You must apply the SQL and grant your own account access. No shared/default
+admin password is created, and no secret belongs in browser JavaScript.
+
+1. DATABASE
+   Your original supabase-setup.sql must already have been run.
+   Apply supabase-inr-update.sql if you have not done so.
+   Run supabase-admin-setup.sql ONCE in Supabase > SQL Editor.
+   It is transactional and intentionally fails on an already-installed schema.
+   Never rerun supabase-inr-update.sql AFTER the admin migration: it would
+   replace the new table-driven booking function with the older fixed tariffs.
+   Do not rerun the original setup on your existing project.
+
+2. YOUR ADMIN ACCOUNT
+   Register through the website with your own email and a strong password.
+   Confirm the email through Supabase's confirmation message.
+   Open supabase-admin-grant.sql, replace YOUR_CONFIRMED_EMAIL_HERE with that
+   email, and run it in Supabase > SQL Editor.
+   The grant script refuses nonexistent, unconfirmed, deleted, or suspended
+   accounts. Running the grant again for the same account is safe.
+   Sign out, refresh with Ctrl+Shift+R, and sign in again.
+   You will land in a dedicated administrator workspace. Its sidebar contains
+   Dashboard, Users, Services, Content, Bookings, Feedback, and Reports.
+   Admins do not see customer profile management, personal bookings/payments,
+   journey planning, or customer feedback-submission screens. Customer/public
+   page URLs redirect signed-in administrators to their admin dashboard.
+   Sign out to browse the public website. Use a separate customer account
+   if you also need to make personal journey requests.
+   Account access is verified before either workspace is displayed. Admins
+   load management data only, not their own customer household/journey records.
+   Staff access in the footer also opens the staff sign-in/admin entry point.
+
+3. DEPLOY ACCOUNT MANAGEMENT
+   Users, reports, service/content editing, feedback review, and cancellation
+   use authenticated SQL functions. Account invitations, renaming, suspension,
+   restoration, and permanent deletion additionally require an Edge Function.
+
+   Dashboard method (no local Node.js required):
+   - In Supabase, open Edge Functions and create/deploy hhcc-admin-users.
+   - Copy supabase\functions\hhcc-admin-users\index.ts into its editor.
+   - Disable the gateway's "Verify JWT with legacy secret" setting for this
+     function. The handler itself validates every access token with
+     Supabase Auth getUser(), then checks the authoritative database admin role.
+     This supports current signing keys; it does NOT make the endpoint public.
+   - Supabase supplies SUPABASE_URL, SUPABASE_ANON_KEY, and
+     SUPABASE_SERVICE_ROLE_KEY to hosted functions. Keep them server-side.
+   - Under Edge Function secrets, set ALLOWED_ORIGINS to your actual website
+     origins, comma-separated, with no trailing slash, e.g.
+       http://127.0.0.1:5500,http://localhost:5500,https://your-site.example
+     The default permits only those two local origins, not production sites.
+   - Configure Authentication > Site URL/Redirect URLs for your actual website.
+     Invitations use your configured Site URL.
+   - Configure custom SMTP for reliable production invitations/confirmations.
+
+   CLI alternative, if the Supabase CLI is already installed:
+     supabase login
+     supabase link --project-ref YOUR_PROJECT_REF
+     supabase functions deploy hhcc-admin-users --no-verify-jwt
+   ALLOWED_ORIGINS can be configured through the dashboard after deployment.
+   Do not copy secret keys into supabase-config.js, app.js, or index.html.
+
+WHAT ADMINS CAN DO
+   Overview: account totals, household count, saved requests, pending feedback,
+     recent admin audit events, and the current administrator profile.
+   Users: search/page through accounts; invite customers, edit account names,
+     suspend/restore access, and permanently delete customer accounts.
+     Customer deletion cascades to their household/bookings/feedback/history.
+     Explicit confirmation is required. Passwords are never listed.
+     Administrator accounts cannot be suspended/deleted through the portal.
+     New admin grants/revocations remain SQL-editor-only.
+   Services: edit the three care services' names, spotlight headlines, text,
+     center summaries, feature lists, INR journey prices, and availability.
+     This does not add new care categories or imply physical service delivery.
+     Disabled services reject new requests on the server. Existing same-service
+     edits remain possible and retain historical amounts.
+     New requests/service changes use the server's current price when saved.
+   Content: publish plain-text homepage introduction/headline/description and
+     footer copy. Other navigation, disclosures, and safety notices stay fixed.
+   Bookings: view/search all requests and cancel saved requests; the customer
+     receives an in-app notification. This does not dispatch transport, mark
+     unfulfilled rides complete, or process refunds.
+   Feedback: review customer ratings/messages and mark reviewed/unreviewed.
+   Reports: total/new/30-day-active accounts, service usage, ratings, and CSV.
+     Active means signed in within 30 days. Booked values exclude cancelled
+     requests and are NOT collected revenue.
+   Invitations: recipients follow their email link, then choose Set password
+     from their account sidebar to enable ordinary email/password sign-in.
+
+ACCESS AND AUDIT
+   Admin status is never taken from signup fields, editable user metadata,
+   local storage, a query parameter, or a hidden button.
+   Every privileged SQL function checks hopalong_is_admin() on the server.
+   Customers retain owner-only RLS access; even admins cannot write tables
+   directly from the browser. The public catalog exposes only service/content
+   fields, not account details or admin assignments.
+   SQL mutations and their audit records are transactional. Account actions use
+   Supabase's server-side Auth Admin API, followed by an audit entry. If that
+   audit write fails, the UI explicitly warns that the account action already
+   succeeded; do not repeat it.
+   Suspension blocks new sign-ins and token refresh. A previously issued access
+   token may remain valid until expiry. Admin checks additionally reject a
+   suspended/deleted admin immediately at the database.
+   To revoke an admin, run in SQL Editor:
+     delete from public.hopalong_admins where user_id = 'THE_ACCOUNT_UUID';
+   Refresh/sign out after granting or revoking access.
+   For production, add staff MFA, suitable retention/access policies, email
+   delivery monitoring, and operational review before using real family data.
+
+VALIDATION
+   Browser account tests must use dedicated test users, never customer accounts.
+   The SQL migration was tested with PostgreSQL 17 in an isolated local WASM
+   database, including RLS, real RPCs, roles, tariffs, and disabled services.
+   The Edge Function has focused Deno tests:
+     deno test --no-config --no-lock --allow-env supabase\functions\hhcc-admin-users\index_test.ts
+   Those tests mock Auth API responses and do not touch live Supabase accounts.
+   Hosted deployment and your actual admin grant still need verification.
+
+TROUBLESHOOTING
+   Website settings warning: run the admin SQL migration, then refresh.
+   Admin access cannot be verified: check the migration and signed-in session.
+   Customer account shown: grant that account explicitly using the grant script.
+   Account action unavailable: deploy the Edge Function and verify its name,
+     JWT gateway setting, allowed origin, server environment, and function logs.
+   Invitation failed: inspect SMTP/email limits, existing accounts, and logs.
+   Saved but refresh failed: refresh the admin view; do not repeat the mutation.

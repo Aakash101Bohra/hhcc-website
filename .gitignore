@@ -1,0 +1,16 @@
+/supabase-config.js
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.log
+node_modules/
+/pickup-salesforce/
+supabase/.temp/
+supabase/.branches/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
