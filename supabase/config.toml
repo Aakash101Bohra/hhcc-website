@@ -1,0 +1,3 @@
+[functions.hhcc-admin-users]
+# The handler verifies every bearer token with Supabase Auth and checks the DB role.
+verify_jwt = false
