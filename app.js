@@ -246,11 +246,11 @@ function navigate(route) {
   else location.hash = route;
 }
 
-function heading(title, description, action = "") {
-  return `<div class="page-heading"><div><div class="page-kicker">Helping Hands Care Centers</div><h1>${title}</h1><p>${description}</p></div>${action}</div>`;
+function heading(title, description, action = "", artwork = "") {
+  return `<div class="page-heading${artwork ? " illustrated-heading" : ""}"><div class="page-heading-copy"><div class="page-kicker">Helping Hands Care Centers</div><h1>${title}</h1><p>${description}</p>${artwork && action ? `<div class="page-heading-action">${action}</div>` : ""}</div>${artwork ? `<img class="page-heading-art" src="assets/${artwork}.svg" width="220" height="150" decoding="async" alt="" aria-hidden="true">` : action}</div>`;
 }
 const actionButton = (label, action, id = "", style = "") => `<button type="button" class="btn ${style}" data-action="${action}"${id ? ` data-id="${escapeHTML(id)}"` : ""}>${escapeHTML(label)}</button>`;
-const empty = (title, description, action = "") => `<div class="empty"><span class="icon-tile">${icon("sparkle")}</span><h3>${title}</h3><p>${description}</p>${action}</div>`;
+const empty = (title, description, action = "", artwork = "") => `<div class="empty">${artwork ? `<img class="empty-art" src="assets/${artwork}.svg" width="180" height="112" loading="lazy" decoding="async" alt="" aria-hidden="true">` : `<span class="icon-tile">${icon("sparkle")}</span>`}<h3>${title}</h3><p>${description}</p>${action}</div>`;
 const serviceFor = booking => services.find(service => service.id === booking.serviceId);
 const sortedBookings = () => [...state.bookings].sort((a, b) => `${a.date}T${a.pickupTime}`.localeCompare(`${b.date}T${b.pickupTime}`));
 const badge = (text, color = "") => `<span class="badge ${color}">${escapeHTML(text)}</span>`;
@@ -260,6 +260,10 @@ function render() {
   const requested = location.hash.slice(1) || "home";
   const routes = ["home", "centers", "services", "overview", "family", "pets", "bookings", "payments", "support", "admin"];
   activeRoute = routes.includes(requested) ? requested : "home";
+  if (activeRoute === "payments") {
+    activeRoute = "bookings";
+    history.replaceState(null, "", "#bookings");
+  }
   if (isAdmin) {
     activeRoute = "admin";
     if (requested !== "admin") history.replaceState(null, "", "#admin");
@@ -299,15 +303,12 @@ function render() {
     sidebar.innerHTML = isAdmin
       ? `<span class="nav-caption">ADMINISTRATION</span>${adminSections.map(section => `<button type="button" class="side-link${adminState.section === section ? " active" : ""}" data-action="admin-section" data-id="${section}" aria-pressed="${adminState.section === section}">${icon({ overview: "shield", users: "users", services: "heart", content: "home", bookings: "calendar", feedback: "support", reports: "chart" }[section])}${section === "overview" ? "Dashboard" : section[0].toUpperCase() + section.slice(1)}</button>`).join("")}<button class="text-button password-action" data-action="set-password">Set password</button><div class="sidebar-note">${icon("shield")}<br><strong>Administrator workspace</strong><p>Manage accounts, services, website content, and customer requests.</p></div>`
       : `<span class="nav-caption">YOUR CARE CIRCLE</span>${[
-      ["overview", "home", "Overview"], ["family", "users", "My family"], ["pets", "paw", "My pets"], ["bookings", "calendar", "My bookings"], ["payments", "card", "Payments"], ["support", "support", "Help & support"]
+      ["overview", "home", "Overview"], ["family", "users", "My family"], ["pets", "paw", "My pets"], ["bookings", "calendar", "My bookings"], ["support", "support", "Help & support"]
     ].map(([route, symbol, label]) => `<a href="#${route}" class="side-link ${activeRoute === route ? "active" : ""}"${activeRoute === route ? ' aria-current="page"' : ""}>${icon(symbol)}${label}</a>`).join("")}<button class="text-button password-action" data-action="set-password">Set password</button><div class="sidebar-note">${icon("heart")}<br><strong>Care for every chapter.</strong><p>Your care services, family, and upcoming plans, together in Overview.</p><a class="text-button" href="#overview">Back to overview &rarr;</a></div>`;
   } else sidebar.innerHTML = "";
-  const renderers = { home: renderHome, centers: renderCentersPage, services: renderServicesPage, overview: renderOverview, family: () => renderMembers("family"), pets: () => renderMembers("pets"), bookings: renderBookings, payments: renderPayments, support: renderSupport, admin: renderAdmin };
+  const renderers = { home: renderHome, centers: renderCentersPage, services: renderServicesPage, overview: renderOverview, family: () => renderMembers("family"), pets: () => renderMembers("pets"), bookings: renderBookings, support: renderSupport, admin: renderAdmin };
   document.getElementById("footer-tagline").textContent = staffView ? "Helping Hands Care Centers." : contentText("footer_tagline", "Helping Hands Care Centers. Care that grows with your family.");
   document.querySelector('[data-action="staff-access"]').hidden = Boolean(state.profile);
-  document.getElementById("connection-status").innerHTML = staffView
-    ? (isAdmin ? 'Administrator workspace. <span>Manage services, accounts, content, and customer requests.</span>' : 'Verifying account access.')
-    : 'Your care circle, connected. <span>Journey requests are saved; transport, care enrollment, and online payments are not available here yet.</span>';
   document.getElementById("storage-description").textContent = staffView ? "Staff access only." : "All journey prices in Indian rupees.";
   let content;
   if (verifyingAccess) content = renderAdmin();
@@ -319,57 +320,51 @@ function render() {
 }
 
 function serviceCards(filter = "all") {
-  return activeServices().filter(service => filter === "all" || service.id === filter).map((service, index) => `<article class="service-card care-${service.id}"><div class="service-card-top">${centerArtwork(service.id)}<span class="service-index" aria-hidden="true">0${index + 1}</span></div><h3>${escapeHTML(service.name)}</h3><p>${escapeHTML(service.description)}</p><button class="text-button service-details" data-action="view-center" data-id="${service.id}">Discover ${escapeHTML(service.name.toLowerCase())} ${icon("arrow")}</button><div class="service-bottom"><span class="price"><strong>${money(service.price)}</strong><br>per pickup &amp; drop-off journey</span><button class="text-button" data-action="book-service" data-id="${service.id}">Plan a journey &rarr;</button></div></article>`).join("") || empty("New journey requests are paused.", "Please check back for service availability.");
+  return activeServices().filter(service => filter === "all" || service.id === filter).map((service, index) => `<article class="service-card care-${service.id}"><div class="service-card-top">${centerArtwork(service.id)}<span class="service-index" aria-hidden="true">0${index + 1}</span></div><h3>${escapeHTML(service.name)}</h3><p>${escapeHTML(service.description)}</p><button class="text-button service-details" data-action="view-center" data-id="${service.id}">Care details ${icon("arrow")}</button><div class="service-bottom"><span class="price"><strong>${money(service.price)}</strong><br>per pickup &amp; drop-off</span><button class="btn small" data-action="book-service" data-id="${service.id}">Schedule pickup</button></div></article>`).join("") || empty("Bookings are paused.", "Please check back for service availability.");
 }
 
 function renderHome() {
-  const artwork = { school: "childcare", family: "elderly", pet: "pet" };
-  const cards = activeServices().map(service => `<article class="home-care-card care-${service.id}"><img src="assets/care-${artwork[service.id]}.svg" width="520" height="320" loading="lazy" decoding="async" alt="${escapeHTML(service.name)} stylized illustration"><div><h3>${escapeHTML(service.name)}</h3><p>${escapeHTML(service.headline)}</p><button class="text-button" data-action="view-center" data-id="${service.id}">Explore ${icon("arrow")}</button></div></article>`).join("");
+  const cards = activeServices().map(service => `<article class="home-care-card care-${service.id}">${centerArtwork(service.id)}<div><h3>${escapeHTML(service.name)}</h3><p>${escapeHTML(service.headline)}</p><button class="text-button" data-action="view-center" data-id="${service.id}" aria-label="Explore ${escapeHTML(service.name.toLowerCase())}">Explore ${icon("arrow")}</button></div></article>`).join("");
   return `<div class="home-page">
     <section class="hero">
-      <div class="hero-content"><div class="eyebrow"><span class="live-dot" aria-hidden="true"></span> ${escapeHTML(contentText("hero_eyebrow", "One family. Every kind of care."))}</div><h1>${escapeHTML(contentText("hero_title", "Good care.\nFor every")).replace(/\n/g, "<br>")}<br> <em>${escapeHTML(contentText("hero_highlight", "kind of family."))}</em></h1><p class="hero-copy">${escapeHTML(contentText("hero_description", "One Helping Hands experience, built around the people and companions who make your world."))}</p>${actionButton("Get started", "signup")}</div>
+      <div class="hero-content"><div class="eyebrow"><span class="live-dot" aria-hidden="true"></span> ${escapeHTML(contentText("hero_eyebrow", "One family. Every kind of care."))}</div><h1>${escapeHTML(contentText("hero_title", "Good care.\nFor every")).replace(/\n/g, "<br>")}<br> <em>${escapeHTML(contentText("hero_highlight", "kind of family."))}</em></h1>${activeServices().length ? `<p class="hero-services">${activeServices().map(service => escapeHTML(service.name)).join(" &middot; ")}</p>` : ""}<p class="hero-copy">${escapeHTML(contentText("hero_description", "One Helping Hands experience, built around the people and companions who make your world."))}</p>${actionButton("Get started", "signup")}</div>
       <img class="home-hero-art" src="assets/care-circle.svg" width="600" height="460" fetchpriority="high" alt="Stylized hands holding a heart, surrounded by family and pet symbols">
     </section>
-    <section class="home-care-section" aria-labelledby="home-care-title"><h2 id="home-care-title">Care for your whole circle.</h2><div class="cards">${cards || empty("New journey requests are paused.", "Please check back for service availability.")}</div></section>
+    <section class="home-care-section" aria-labelledby="home-care-title"><h2 id="home-care-title">Choose your care.</h2><div class="cards">${cards || empty("Bookings are paused.", "Please check back for service availability.")}</div></section>
   </div>`;
 }
 
 function renderServicesPage() {
-  return `<div class="container section">${heading("Your family. Every chapter.", "Childcare, elderly care, and pet care. One connected Helping Hands experience.")}<div class="cards">${serviceCards()}</div><p class="service-disclaimer">Journey prices cover one pickup and drop-off, not care fees, admission, or treatment. Saving a request does not reserve a care-center place or arrange transport.</p><section class="home-cta service-cta"><div><div class="section-label">Care, without the categories</div><h2>A place for everyone<br>who matters to you.</h2><p>Get to know our approach to caring for your whole family.</p></div><a class="btn secondary" href="#centers">Explore care centers ${icon("arrow")}</a></section></div>`;
+  return `<div class="container section">${heading("Our services", "Childcare, elderly care, and pet care. Explore the care details and schedule a pickup.", "", "care-circle")}<div class="cards">${serviceCards()}</div></div>`;
 }
 
 function centerArtwork(serviceId) {
   const service = services.find(item => item.id === serviceId);
-  const scenes = {
-    school: '<rect x="114" y="221" width="63" height="57" rx="6" fill="#e7ad77"/><rect x="157" y="175" width="52" height="46" rx="6" fill="#d9ed9a"/><path d="m99 221 47-52 47 52" fill="#f5d490"/><circle cx="294" cy="134" r="31" fill="#c88e6a"/><path d="M266 123q2-52 39-30 29 5 19 41l-16-26-42 15" fill="#233e37"/><path d="M246 238v-38a48 48 0 0 1 96 0v38" fill="#d9ed9a"/><path d="m270 237-14 48m60-48 18 48" stroke="#233e37" stroke-width="20" stroke-linecap="round"/><path d="m251 190-35 33m120-34 31 30" stroke="#c88e6a" stroke-width="17" stroke-linecap="round"/><rect x="364" y="236" width="48" height="43" rx="6" fill="#839dcd"/><circle cx="396" cy="213" r="23" fill="#ebbe96"/>',
-    family: '<path d="M156 268v-73q0-30 30-30h42q30 0 30 30v73" fill="#d8e6d9"/><path d="M151 209v60m112-60v60" stroke="#e8b389" stroke-width="19" stroke-linecap="round"/><circle cx="204" cy="123" r="29" fill="#c88e6a"/><path d="M176 122q-14-42 22-38 39-8 39 40l-19-20-42 18" fill="#e5e9dd"/><path d="M178 207v-34q26-30 52 0v34" fill="#709e8b"/><path d="m184 215 5 55m34-55 14 55" stroke="#24483e" stroke-width="17" stroke-linecap="round"/><circle cx="329" cy="100" r="27" fill="#e5b38f"/><path d="M303 96q-3-38 29-34 31 6 26 41l-22-21-33 14" fill="#253f36"/><path d="M300 190v-40q28-30 58 0v40" fill="#ebca91"/><path d="m311 192-6 79m42-79 13 79" stroke="#24483e" stroke-width="18" stroke-linecap="round"/><path d="m305 147-50 30m99-26 20 47" stroke="#e5b38f" stroke-width="15" stroke-linecap="round"/>',
-    pet: '<ellipse cx="227" cy="219" rx="82" ry="48" fill="#dfad78"/><path d="M165 210q-55-53-48-15" stroke="#dfad78" stroke-width="21" stroke-linecap="round"/><path d="M185 238v40m78-40v40" stroke="#c88e59" stroke-width="23" stroke-linecap="round"/><rect x="249" y="130" width="90" height="98" rx="37" fill="#e9bf8d"/><path d="M251 141q-33-10-28 37 2 24 24 13m86-50q29-12 24 29-1 26-21 25" fill="#9d6845"/><circle cx="275" cy="167" r="5" fill="#253f36"/><circle cx="314" cy="167" r="5" fill="#253f36"/><path d="m287 185 8 7 8-7" fill="#253f36"/><path d="M294 192v11" stroke="#253f36" stroke-width="3"/><path d="M255 222h78" stroke="#739d89" stroke-width="12"/><circle cx="294" cy="225" r="8" fill="#f5d68e"/><path d="M369 275v-53q-13-34 0-58l22 17 21-17q16 25 0 58v53" fill="#8ca699"/><circle cx="380" cy="203" r="3" fill="#253f36"/><circle cx="401" cy="203" r="3" fill="#253f36"/><circle cx="118" cy="264" r="19" fill="#d9ed9a"/><path d="m105 252 25 25" stroke="#739d89" stroke-width="3"/>'
-  };
-  return `<svg class="center-art" viewBox="0 0 520 320" fill="none" role="img" aria-label="${escapeHTML(service.name)} illustration">
-    <path d="M86 287V153a174 174 0 0 1 348 0v134" fill="currentColor" opacity=".12"/><circle cx="398" cy="67" r="27" fill="#f3dcab"/><path d="M63 288h397" stroke="currentColor" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>
-    <path d="M75 279v-62m0 29q-38-2-29-35 31-4 29 35m0-14q34-4 28-33-29-3-28 33" stroke="#709c83" stroke-width="5" fill="#9bbd99" stroke-linecap="round"/>
-    ${scenes[serviceId]}
-    <g transform="translate(409 119)" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[service.icon]}</g>
-  </svg>`;
+  const artwork = { school: "childcare", family: "elderly", pet: "pet" };
+  return `<img class="center-art" src="assets/care-${artwork[serviceId]}.svg" width="520" height="320" loading="lazy" decoding="async" alt="${escapeHTML(service.name)} illustration">`;
 }
 
 function centerCard(center) {
   return `<article class="center-card care-${center.id}">${centerArtwork(center.id)}<div class="center-card-body"><h2>${escapeHTML(center.name)}</h2><p>${escapeHTML(center.summary)}</p><button class="btn secondary" data-action="view-center" data-id="${center.id}">Explore ${escapeHTML(center.name.toLowerCase())} ${icon("arrow")}</button></div></article>`;
 }
 
-function renderCareDirectory(useServices = false) {
+function careDirectoryResults(useServices = false) {
   const centers = careCenters.filter(center => activeServices().some(service => service.id === center.id) && (centerServiceFilter === "all" || center.id === centerServiceFilter));
-  return `<section id="care-directory" class="center-directory" aria-label="Care services and center profiles"><div class="center-filters"><div class="filter-chips" role="group" aria-label="Filter care services">${[{ id: "all", name: "All care" }, ...activeServices()].map(service => `<button type="button" data-action="filter-care" data-id="${service.id}" aria-pressed="${centerServiceFilter === service.id}">${escapeHTML(service.name)}</button>`).join("")}</div><p class="center-count" role="status">${centers.length} care ${centers.length === 1 ? "profile" : "profiles"}</p></div><div class="${useServices ? "cards" : "center-grid"}">${useServices ? serviceCards(centerServiceFilter) : centers.map(centerCard).join("") || empty("New journey requests are paused.", "Please check back for service availability.")}</div></section>`;
+  return `<p class="center-count" role="status">${centers.length} care ${centers.length === 1 ? "profile" : "profiles"}</p><div class="${useServices ? "cards" : "center-grid"}">${useServices ? serviceCards(centerServiceFilter) : centers.map(centerCard).join("") || empty("New journey requests are paused.", "Please check back for service availability.")}</div>`;
+}
+
+function renderCareDirectory(useServices = false) {
+  return `<section id="care-directory" class="center-directory" aria-label="Care services and center profiles"><div class="center-filters"><div class="filter-chips" role="group" aria-label="Filter care services">${[{ id: "all", name: "All care", icon: "heart" }, ...activeServices()].map(service => `<button type="button" data-action="filter-care" data-id="${service.id}" aria-pressed="${centerServiceFilter === service.id}">${icon(service.icon)}${escapeHTML(service.name)}</button>`).join("")}</div></div><div id="care-directory-results">${careDirectoryResults(useServices)}</div></section>`;
 }
 
 function renderCentersPage() {
-  return `<div class="container section">${heading("A place in your care circle.", "One Helping Hands approach. Childcare, elderly care, and pet care, together.")}${renderCareDirectory()}<p class="service-disclaimer">These profiles explain our approach to care, not confirmed locations. Center addresses, photographs, and availability have not been supplied. Care enrollment is not available through this website.</p></div>`;
+  return `<div class="container section">${heading("Explore our care", "Find the right support for your child, an older loved one, or your pet.", "", "care-profiles")}${renderCareDirectory()}</div>`;
 }
 
 function openCenter(id) {
   const center = careCenters.find(item => item.id === id);
   const service = services.find(item => item.id === center.id);
-  openModal(center.name, `<div class="center-detail care-${center.id}">${centerArtwork(center.id)}<p>${escapeHTML(center.summary)}</p><h3>Our approach</h3><ul class="care-features">${center.features.map(feature => `<li>${icon("check")}${escapeHTML(feature)}</li>`).join("")}</ul><div class="notice">Center addresses, photographs, opening hours, and availability are not confirmed here. Care enrollment is not available through this website.</div><p class="form-hint">Separately, you can save a pickup and drop-off request for ${money(service.price)}. This does not reserve a center place, arrange transport, or include care fees.</p>${actionButton("Plan a journey", "book-service", service.id)}</div>`);
+  openModal(center.name, `<div class="center-detail care-${center.id}">${centerArtwork(center.id)}<p>${escapeHTML(center.summary)}</p><h3>Care highlights</h3><ul class="care-features">${center.features.map(feature => `<li>${icon("check")}${escapeHTML(feature)}</li>`).join("")}</ul><div class="service-bottom"><span class="price"><strong>${money(service.price)}</strong><br>per pickup &amp; drop-off</span>${actionButton("Schedule pickup", "book-service", service.id)}</div></div>`);
 }
 
 function stat(label, value, symbol, color = "") {
@@ -384,31 +379,31 @@ function bookingRow(booking) {
 
 function renderOverview() {
   const upcoming = sortedBookings().filter(booking => booking.status === "scheduled");
-  return `<div class="dashboard customer-overview">${heading(`Good to see you, ${escapeHTML(state.profile.name.split(" ")[0])}.`, "Your loved ones, care services, and upcoming plans. All in one place.", actionButton("+ New booking", "book"))}
-    <section class="welcome-banner"><div><div class="section-label">Your everyday, a little easier</div><h2>One family.<br>A whole circle of care.</h2><p>Explore childcare, elderly care, and pet care. Find your next step without leaving your overview.</p><div class="hero-buttons">${actionButton("Explore your care", "explore-care", "", "small")}<a class="btn secondary small" href="#family">Manage my family ${icon("arrow")}</a></div></div><div class="overview-art" aria-hidden="true">${centerArtwork("family")}</div></section>
-    <div class="stats">${stat("Upcoming journeys", upcoming.length, "calendar")}${stat("Family members", state.family.length, "users", "green")}${stat("Furry companions", state.pets.length, "paw", "peach")}${stat("Completed journeys", state.bookings.filter(booking => booking.status === "completed").length, "check", "green")}</div>
-    <section class="overview-care"><div class="section-header"><div><div class="section-label">Find your kind of care</div><h2 id="overview-care-title" tabindex="-1">Every chapter. Every companion.</h2></div><p>Services, journey prices, and our approach to care, together.</p></div>${renderCareDirectory(true)}<p class="service-disclaimer">Illustrations show our care approach, not actual HHCC locations. View each profile for care details. Journey prices exclude care fees; saving a request does not reserve a place or arrange transport.</p></section>
-    <div class="dashboard-columns"><div><section class="panel"><div class="panel-head"><h2>Upcoming journey requests</h2><a href="#bookings" class="text-button">View all &rarr;</a></div>${upcoming.length ? upcoming.slice(0, 3).map(booking => bookingRow(booking)).join("") : empty("Your next plan starts here.", "No journey requests saved yet. Add one when you're ready.", actionButton("Plan a journey", "book", "", "small"))}</section><section class="panel"><div class="panel-head"><h2>Your updates</h2>${badge("In-app only")}</div>${renderActivity(3)}</section></div>
+  return `<div class="dashboard customer-overview">${heading(`Hi, ${escapeHTML(state.profile.name.split(" ")[0])}.`, "Your care profiles, services, and upcoming pickups.", actionButton("Schedule pickup", "book"), "care-circle")}
+    ${!state.family.length && !state.pets.length ? `<section class="welcome-banner"><div><h2>Start with your care circle.</h2><p>Add a family member or pet to make scheduling easier.</p><div class="hero-buttons">${actionButton("Add family member", "add-family", "", "small")}${actionButton("Add pet", "add-pet", "", "secondary small")}</div></div></section>` : ""}
+    <div class="stats">${stat("Upcoming pickups", upcoming.length, "calendar")}${stat("Family members", state.family.length, "users", "green")}${stat("Pets", state.pets.length, "paw", "peach")}${stat("Completed bookings", state.bookings.filter(booking => booking.status === "completed").length, "check", "green")}</div>
+    <section class="overview-care"><div class="section-header"><div><h2 id="overview-care-title">Choose a service</h2></div><p>Care details and pickup prices at a glance.</p></div>${renderCareDirectory(true)}</section>
+    <div class="dashboard-columns"><div><section class="panel"><div class="panel-head"><h2>Upcoming pickups</h2><a href="#bookings" class="text-button">View all &rarr;</a></div>${upcoming.length ? upcoming.slice(0, 3).map(booking => bookingRow(booking)).join("") : empty("Plan your first pickup.", "Choose a service, add the addresses, and set a time.", actionButton("Schedule pickup", "book", "", "small"))}</section><section class="panel"><div class="panel-head"><h2>Your updates</h2></div>${renderActivity(3)}</section></div>
     <div><section class="panel"><div class="panel-head"><h2>Your care circle</h2><a href="#family" class="text-button">Manage</a></div>${[...state.family.map(person => ({ ...person, pet: false })), ...state.pets.map(person => ({ ...person, pet: true }))].map(person => `<div class="member-row">${personAvatar(person, person.pet)}<div><strong>${escapeHTML(person.name)}</strong><small>${escapeHTML(person.detail)}</small></div>${badge(person.pet ? "Pet" : "Family", person.pet ? "amber" : "")}</div>`).join("") || '<p class="form-hint">Add children, older loved ones, and pets to start planning journeys.</p>'}</section><section class="panel" style="background:#f0f5f0"><span class="icon-tile green">${icon("support")}</span><h3 style="margin:15px 0 8px">A helping hand?</h3><p class="form-hint">Questions, ideas, or just a little feedback? We're all ears.</p><a class="text-button" href="#support">Let's talk &rarr;</a></section></div></div>
   </div>`;
 }
 
 function renderMembers(kind) {
   const pet = kind === "pets";
-  return `<div class="dashboard">${heading(pet ? "The furry side of your family." : "Every generation, together.", pet ? "Keep pet profiles and notes ready for journey planning." : "Add children, parents, and older loved ones to your care circle.", actionButton(pet ? "+ Add pet" : "+ Add family member", pet ? "add-pet" : "add-family"))}<div class="cards">${state[kind].map(person => `<article class="member-card">${personAvatar(person, pet)}<h2>${escapeHTML(person.name)}</h2>${badge(person.detail, pet ? "amber" : "")}<p>${escapeHTML(person.notes || "No special instructions added.")}</p><div class="member-actions"><button class="text-button" data-action="edit-${pet ? "pet" : "family"}" data-id="${person.id}">Edit details</button><button class="text-button danger" data-action="delete-${pet ? "pet" : "family"}" data-id="${person.id}">Remove</button></div></article>`).join("")}</div>${!state[kind].length ? `<section class="panel">${empty(pet ? "Make room for your companion." : "Let's meet your family.", pet ? "Add a pet to plan grooming trips, vet visits, and more." : "Add a family member to start planning their journeys.", actionButton(pet ? "Add your first pet" : "Add a family member", pet ? "add-pet" : "add-family"))}</section>` : ""}</div>`;
+  return `<div class="dashboard">${heading(pet ? "My pets" : "My family", pet ? "Keep your pets' details and care notes in one place." : "Add loved ones and keep their care notes ready for pickup.", actionButton(pet ? "+ Add pet" : "+ Add family member", pet ? "add-pet" : "add-family"), pet ? "care-pet" : "care-profiles")}<div class="cards">${state[kind].map(person => `<article class="member-card ${pet ? "care-pet" : "care-family"}"><div class="member-card-art"><img src="assets/${pet ? "care-pet" : "care-profiles"}.svg" width="220" height="130" loading="lazy" decoding="async" alt="" aria-hidden="true">${personAvatar(person, pet)}</div><h2>${escapeHTML(person.name)}</h2>${badge(person.detail, pet ? "amber" : "")}<p>${escapeHTML(person.notes || "No care notes added.")}</p><div class="member-actions"><button class="text-button" data-action="edit-${pet ? "pet" : "family"}" data-id="${person.id}">Edit details</button><button class="text-button danger" data-action="delete-${pet ? "pet" : "family"}" data-id="${person.id}">Remove</button></div></article>`).join("")}</div>${!state[kind].length ? `<section class="panel">${empty(pet ? "Add your first pet." : "Add your first family member.", pet ? "Save their details once for vet visits, grooming trips, and more." : "Save their details once to make future bookings quicker.", actionButton(pet ? "Add pet" : "Add family member", pet ? "add-pet" : "add-family"), pet ? "care-pet" : "care-profiles")}</section>` : ""}</div>`;
+}
+
+function bookingResults() {
+  const bookings = sortedBookings().filter(booking => bookingFilter === "all" || booking.status === bookingFilter);
+  return `<p class="form-hint" role="status">${bookings.length} ${bookings.length === 1 ? "booking" : "bookings"}</p>${bookings.length ? bookings.map(booking => bookingRow(booking)).join("") : empty("No bookings to show.", "Choose another status or schedule a pickup.", actionButton("Schedule pickup", "book", "", "small"), "care-pickup")}`;
 }
 
 function renderBookings() {
-  const bookings = sortedBookings().filter(booking => bookingFilter === "all" || booking.status === bookingFilter);
-  return `<div class="dashboard">${heading("Your journeys, together.", "Manage pickup and drop-off requests. These do not confirm transport or care enrollment.", actionButton("+ New booking", "book"))}<section class="panel"><div class="toolbar"><h2 style="font-size:16px;margin:0">Your bookings</h2><div><label class="form-hint" for="booking-filter">Filter by status</label><select id="booking-filter">${["all", "scheduled", "completed", "cancelled"].map(value => `<option value="${value}"${value === bookingFilter ? " selected" : ""}>${value === "all" ? "All journeys" : value === "scheduled" ? "Saved requests" : value[0].toUpperCase() + value.slice(1)}</option>`).join("")}</select></div></div>${bookings.length ? bookings.map(booking => bookingRow(booking)).join("") : empty("No matching journey requests.", "Try another filter, or plan a new journey.", actionButton("Plan a journey", "book", "", "small"))}</section></div>`;
-}
-
-function renderPayments() {
-  return `<div class="dashboard">${heading("Payments", "Clear prices. Everything in one place.")}<section class="panel">${empty("Online payments are not available yet.", "You can view and manage your bookings here. No payment has been collected.", '<a class="btn secondary" href="#bookings">View my bookings</a>')}</section></div>`;
+  return `<div class="dashboard">${heading("My bookings", "View, edit, or cancel your pickup and drop-off plans.", actionButton("Schedule pickup", "book"), "care-pickup")}<section class="panel"><div class="toolbar"><h2 style="font-size:16px;margin:0">Booking history</h2><div><label class="form-hint" for="booking-filter">Filter by status</label><select id="booking-filter">${["all", "scheduled", "completed", "cancelled"].map(value => `<option value="${value}"${value === bookingFilter ? " selected" : ""}>${value === "all" ? "All bookings" : value === "scheduled" ? "Saved requests" : value[0].toUpperCase() + value.slice(1)}</option>`).join("")}</select></div></div><div id="booking-results">${bookingResults()}</div></section></div>`;
 }
 
 function renderSupport() {
-  return `<div class="${state.profile ? "dashboard" : "container section"}">${heading("A little help is always here.", "Share your thoughts or tell us how we could do better.")}<div class="support-grid"><section class="panel"><div class="panel-head"><h2>We're all ears.</h2></div>${cloudUser ? `<form id="feedback-form">${formError()}<div class="form-grid">${field("Your name", "name", "text", state.profile.name, 'maxlength="80" autocomplete="name"')}${field("Email address", "email", "email", state.profile.email, 'maxlength="120" autocomplete="email"')}</div><div class="form-grid"><div class="field"><label for="feedback-topic">What is it about?</label><select id="feedback-topic" name="topic"><option>General feedback</option><option>Booking help</option><option>Payment help</option><option>Service idea</option></select></div><div class="field"><label for="feedback-rating">Your experience</label><select id="feedback-rating" name="rating"><option value="5">5 - Loved it</option><option value="4">4 - Pretty good</option><option value="3">3 - It's okay</option><option value="2">2 - Could be better</option><option value="1">1 - Needs work</option></select></div></div><div class="field"><label for="feedback-message">Your message</label><textarea id="feedback-message" name="message" maxlength="2000" required placeholder="A little thought can make a big difference..."></textarea></div><p class="form-hint">Your feedback will be saved with your account. Email, phone, and live chat support are not available yet.</p><button class="btn" type="submit">Save feedback ${icon("arrow")}</button></form>` : empty("Your thoughts matter.", "Sign in to save feedback with your account.", actionButton("Sign in", "login"))}</section><div><section class="panel"><h2 style="font-size:17px">A few quick answers</h2><details class="faq"><summary>How are bookings handled?</summary><p>Your booking requests are saved to your account. Transport services are not available yet, so no driver is assigned.</p></details><details class="faq"><summary>Where are my details saved?</summary><p>Your family, pets, and bookings are saved to your account. Sign in on any device to access them.</p></details><details class="faq"><summary>Can I cancel a journey?</summary><p>Yes. Cancel a scheduled journey under My bookings. No payments are collected at this time.</p></details><details class="faq"><summary>Which currency are prices in?</summary><p>All prices are in Indian rupees (INR).</p></details></section></div></div></div>`;
+  return `<div class="${state.profile ? "dashboard" : "container section"}">${heading("Help & feedback", "Find quick answers or tell us about your experience.", "", "care-support")}<div class="support-grid"><section class="panel"><div class="panel-head"><h2>Share your feedback</h2></div>${cloudUser ? `<form id="feedback-form">${formError()}<div class="form-grid">${field("Your name", "name", "text", state.profile.name, 'maxlength="80" autocomplete="name"')}${field("Email address", "email", "email", state.profile.email, 'maxlength="120" autocomplete="email"')}</div><div class="form-grid"><div class="field"><label for="feedback-topic">What is it about?</label><select id="feedback-topic" name="topic"><option>General feedback</option><option>Booking help</option><option>Service idea</option></select></div><div class="field"><label for="feedback-rating">Your experience</label><select id="feedback-rating" name="rating"><option value="5">5 - Loved it</option><option value="4">4 - Pretty good</option><option value="3">3 - It's okay</option><option value="2">2 - Could be better</option><option value="1">1 - Needs work</option></select></div></div><div class="field"><label for="feedback-message">Your message</label><textarea id="feedback-message" name="message" maxlength="2000" required placeholder="What went well? What could be better?"></textarea></div><button class="btn" type="submit">Send feedback ${icon("arrow")}</button></form>` : empty("We'd love to hear from you.", "Sign in to share feedback with your account.", actionButton("Sign in", "login"))}</section><div><section class="panel"><h2 style="font-size:17px">Quick answers</h2><details class="faq"><summary>Which services can I explore?</summary><p>Childcare, elderly care, and pet care. Open a service to see its care highlights and pickup price.</p></details><details class="faq"><summary>How do I schedule a pickup?</summary><p>Add a family member or pet, then choose Schedule pickup. Select the service, addresses, date, and times.</p></details><details class="faq"><summary>Can I change or cancel a booking?</summary><p>Yes. Open My bookings and choose Edit or Cancel on a saved request.</p></details><details class="faq"><summary>Where are my details saved?</summary><p>Your family, pets, and bookings are saved to your account. Sign in on any device to access them.</p></details><details class="faq"><summary>Which currency are prices in?</summary><p>All prices are in Indian rupees (INR).</p></details></section></div></div></div>`;
 }
 
 function renderActivity(limit = 8) {
@@ -425,6 +420,8 @@ function setFormError(form, message) {
   const error = form.querySelector(".form-error");
   error.textContent = message;
   error.hidden = false;
+  error.tabIndex = -1;
+  error.focus();
 }
 function openModal(title, content, submit = null) {
   const modal = document.getElementById("modal");
@@ -432,6 +429,7 @@ function openModal(title, content, submit = null) {
   document.getElementById("modal-content").innerHTML = content;
   modalSubmit = submit;
   if (!modal.open) modal.showModal();
+  document.querySelector("#modal-content input, #modal-content select, #modal-content textarea")?.focus({ preventScroll: true });
 }
 function closeModal() { document.getElementById("modal").close(); modalSubmit = null; }
 function finishModal() { closeModal(); render(); }
@@ -439,7 +437,7 @@ function confirmAction(title, description, label, action) {
   openModal(title, `<form id="modal-form">${formError()}<p class="form-hint">${description}</p>${formActions(label)}</form>`, async () => { if (await action()) finishModal(); });
 }
 
-function openMember(kind, id = "") {
+function openMember(kind, id = "", bookingService = "") {
   const pet = kind === "pets";
   const person = state[kind].find(item => item.id === id);
   const choices = pet ? ["Dog", "Cat", "Bird", "Other pet"] : ["Child", "Parent", "Partner", "Sibling", "Other family"];
@@ -448,6 +446,7 @@ function openMember(kind, id = "") {
     if (!name) { setFormError(form, "Please enter a name, not only spaces."); return; }
     await cloudChange(() => HopAlongCloud.saveMember(kind, { id: person?.id, name, detail: data.get("detail"), notes: data.get("notes").trim() }), `${name} saved to your account.`);
     finishModal();
+    if (bookingService && cloudReady) openBooking("", bookingService);
   });
 }
 
@@ -464,12 +463,14 @@ function openBooking(id = "", serviceId = "") {
     toast("This service is not accepting new journey requests.");
     return;
   }
-  if (!state.family.length && !state.pets.length) {
-    openModal("First, bring someone along.", `<p class="form-hint">Add a family member or pet before planning their first journey.</p><div class="hero-buttons">${actionButton("Add family member", "add-family")}${actionButton("Add pet", "add-pet", "", "secondary")}</div>`);
+  const initialService = booking?.serviceId || serviceId || available.find(service => state[service.kind].length)?.id || available[0].id;
+  const selectedService = available.find(service => service.id === initialService);
+  if (!booking && !state[selectedService.kind].length) {
+    const choices = serviceId ? [selectedService] : available.filter((service, index) => available.findIndex(item => item.kind === service.kind) === index);
+    openModal("Add a care profile", `<p class="form-hint">Add ${serviceId ? selectedService.kind === "pets" ? "a pet" : "a family member" : "a family member or pet"} first. We'll take you straight back to scheduling.</p><div class="hero-buttons">${choices.map(service => actionButton(service.kind === "pets" ? "Add pet" : "Add family member", service.kind === "pets" ? "booking-add-pet" : "booking-add-family", service.id)).join("")}</div>`);
     return;
   }
-  const initialService = booking?.serviceId || serviceId || available.find(service => state[service.kind].length)?.id || available[0].id;
-  openModal(booking ? "Update your journey request." : "Plan a pickup and drop-off.", `<form id="modal-form" data-booking-id="${escapeHTML(id)}">${formError()}<div class="form-grid"><div class="field"><label for="booking-service">Journey type</label><select id="booking-service" name="serviceId">${available.map(service => `<option value="${service.id}"${service.id === initialService ? " selected" : ""}>${escapeHTML(service.journeyName)}</option>`).join("")}</select></div><div class="field"><label for="booking-member">Who's coming along?</label><select id="booking-member" name="memberId" required></select></div></div>${field("Pickup address", "pickup", "text", booking?.pickup || "", 'maxlength="180" placeholder="e.g. 12 Park Road"')}${field("Drop-off address", "dropoff", "text", booking?.dropoff || "", 'maxlength="180" placeholder="Enter your destination address"')}${field("Journey date", "date", "date", booking?.date || dateIn(1), `min="${localDate(new Date())}"`)}<div class="form-grid">${field("Pickup time", "pickupTime", "time", booking?.pickupTime || "09:00")}${field("Drop-off time", "dropoffTime", "time", booking?.dropoffTime || "09:30")}</div><div id="booking-price" class="notice"></div><p class="form-hint">Times use your device's time zone and the selected date. Saving a request does not arrange transport or reserve a care-center place. Prices do not include care fees. New requests use the current service price when saved.</p>${formActions(booking ? "Save changes" : "Save request")}</form>`, async (form, data) => {
+  openModal(booking ? "Edit booking" : "Schedule a pickup", `<form id="modal-form" data-booking-id="${escapeHTML(id)}">${formError()}<div class="form-grid"><div class="field"><label for="booking-service">Care service</label><select id="booking-service" name="serviceId">${available.map(service => `<option value="${service.id}"${service.id === initialService ? " selected" : ""}>${escapeHTML(service.name)}</option>`).join("")}</select></div><div class="field"><label for="booking-member">Who is this for?</label><select id="booking-member" name="memberId" required></select></div></div>${field("Pickup address", "pickup", "text", booking?.pickup || "", 'maxlength="180" placeholder="e.g. 12 Park Road"')}${field("Drop-off address", "dropoff", "text", booking?.dropoff || "", 'maxlength="180" placeholder="Enter your destination address"')}${field("Date", "date", "date", booking?.date || dateIn(1), `min="${localDate(new Date())}"`)}<div class="form-grid">${field("Pickup time", "pickupTime", "time", booking?.pickupTime || "09:00")}${field("Drop-off time", "dropoffTime", "time", booking?.dropoffTime || "09:30")}</div><div id="booking-price" class="notice"></div><p class="form-hint">Pickup and drop-off times use your device's time zone.</p>${formActions(booking ? "Save changes" : "Save booking")}</form>`, async (form, data) => {
     const service = services.find(item => item.id === data.get("serviceId"));
     const member = state[service.kind].find(item => item.id === data.get("memberId"));
     if (!member) { setFormError(form, "Add a matching family member or pet before booking this service."); return; }
@@ -497,7 +498,7 @@ function updateBookingMembers(selectedId = "") {
   document.getElementById("booking-member").innerHTML = members.length ? members.map(member => `<option value="${member.id}"${member.id === selectedId ? " selected" : ""}>${escapeHTML(member.name)}</option>`).join("") : `<option value="">Add a ${service.kind === "pets" ? "pet" : "family member"} first</option>`;
   const booking = state.bookings.find(item => item.id === document.getElementById("modal-form").dataset.bookingId);
   const price = booking?.serviceId === service.id ? booking.price : service.price;
-  document.getElementById("booking-price").textContent = `Journey total: ${money(price)}. No payment is collected at this time.`;
+  document.getElementById("booking-price").textContent = `Pickup & drop-off: ${money(price)}`;
 }
 
 function cancelBooking(id) {
@@ -527,13 +528,9 @@ document.addEventListener("click", event => {
     "view-center": () => openCenter(id),
     "filter-care": () => {
       centerServiceFilter = id;
-      document.getElementById("care-directory").outerHTML = renderCareDirectory(activeRoute === "overview");
-      document.querySelector(`[data-action="filter-care"][data-id="${id}"]`).focus({ preventScroll: true });
-    },
-    "explore-care": () => {
-      const target = document.getElementById("overview-care-title");
-      target.scrollIntoView({ behavior: "instant", block: "start" });
-      target.focus({ preventScroll: true });
+      document.querySelectorAll('#care-directory [data-action="filter-care"]').forEach(option => option.setAttribute("aria-pressed", String(option.dataset.id === id)));
+      document.getElementById("care-directory-results").innerHTML = careDirectoryResults(activeRoute === "overview");
+      button.focus({ preventScroll: true });
     },
     signup: () => openAccountForm(true),
     login: () => openAccountForm(false),
@@ -541,9 +538,11 @@ document.addEventListener("click", event => {
     "retry-cloud": () => activateAccount(cloudUser),
     "retry-init": initializeCloud,
     "add-family": () => openMember("family"),
+    "booking-add-family": () => openMember("family", "", id),
     "edit-family": () => openMember("family", id),
     "delete-family": () => removeMember("family", id),
     "add-pet": () => openMember("pets"),
+    "booking-add-pet": () => openMember("pets", "", id),
     "edit-pet": () => openMember("pets", id),
     "delete-pet": () => removeMember("pets", id),
     book: () => openBooking(),
@@ -585,7 +584,10 @@ document.addEventListener("submit", async event => {
 });
 document.addEventListener("change", event => {
   if (event.target.id === "booking-service") updateBookingMembers();
-  if (event.target.id === "booking-filter") { bookingFilter = event.target.value; render(); document.getElementById("booking-filter").focus(); }
+  if (event.target.id === "booking-filter") {
+    bookingFilter = event.target.value;
+    document.getElementById("booking-results").innerHTML = bookingResults();
+  }
 });
 document.getElementById("close-modal").addEventListener("click", () => { if (!formBusy) closeModal(); });
 document.getElementById("modal").addEventListener("cancel", event => { if (formBusy) event.preventDefault(); });

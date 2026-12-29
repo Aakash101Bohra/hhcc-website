@@ -36,7 +36,21 @@ HHCC WEBSITE UPDATE
   locally without image-host access or third-party tracking. Animation is
   brief (under five seconds), does not loop continuously, and is disabled
   when the device requests reduced motion.
-  Other public pages and the signed-in Overview retain their existing layouts.
+  Services uses three focused cards with care details, pickup prices, and a
+  Schedule pickup action. Whole homepage cards are clickable.
+  Overview keeps services, profiles, and upcoming pickups together; the
+  introductory profile prompt appears only for accounts without profiles.
+  Adding a profile from scheduling returns directly to the selected service.
+  Booking status filters update results in place without reloading the page
+  or fetching account data again.
+  Prototype limitation notices are kept in the documentation, not repeated
+  throughout the website. Connection, validation, and save errors stay visible.
+  The unused Payments tab is omitted. Existing #payments URLs open My bookings.
+  Additional original family, pickup, and support illustrations appear in page
+  headers, profile cards, and empty states. All artwork is local and reusable.
+  Care filters keep their button elements, focus, and horizontal scroll position
+  when changing results. Mobile filters scroll horizontally rather than squeeze
+  labels. Tabs have larger targets and brief, reduced-motion-aware transitions.
   It uses plain HTML/CSS/JavaScript, not React or a build framework.
   Keyboard focus, reduced-motion settings, and small screens are supported.
   Signed-in customers use one Overview for services, prices, care profiles,
